@@ -14,16 +14,70 @@
   <img src="docs/screenshots/web-home.png" alt="OpenBook web homepage" width="760">
 </p>
 
-### iOS and Android / iOS và Android
+### iOS
 
 <table>
   <tr>
-    <th>iOS</th>
-    <th>Android</th>
+    <th colspan="3">English</th>
   </tr>
   <tr>
-    <td><img src="stores/app-store/raw/en-1-home.png" alt="OpenBook home screen on iOS" width="260"></td>
-    <td><img src="stores/google-play/captures/en-home-raw.png" alt="OpenBook home screen on Android" width="260"></td>
+    <td align="center"><img src="stores/app-store/raw/en-1-home.png" alt="iOS home" width="180"><br>Home</td>
+    <td align="center"><img src="stores/app-store/raw/en-2-library.png" alt="iOS library" width="180"><br>Library</td>
+    <td align="center"><img src="stores/app-store/raw/en-3-reader.png" alt="iOS reader" width="180"><br>Reader</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="stores/app-store/raw/en-4-listen.png" alt="iOS listen" width="180"><br>Listen</td>
+    <td align="center"><img src="stores/app-store/raw/en-5-curl.png" alt="iOS page curl" width="180"><br>Page curl</td>
+    <td align="center"><img src="stores/app-store/raw/en-6-toolbar.png" alt="iOS reader toolbar" width="180"><br>Toolbar</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="stores/app-store/raw/en-7-search.png" alt="iOS search" width="180"><br>Search</td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <th colspan="3">Tiếng Việt</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="stores/app-store/raw/vi-1-home.png" alt="iOS trang chủ" width="180"><br>Trang chủ</td>
+    <td align="center"><img src="stores/app-store/raw/vi-2-library.png" alt="iOS thư viện" width="180"><br>Thư viện</td>
+    <td align="center"><img src="stores/app-store/raw/vi-3-reader.png" alt="iOS trình đọc" width="180"><br>Trình đọc</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="stores/app-store/raw/vi-4-listen.png" alt="iOS nghe đọc" width="180"><br>Nghe đọc</td>
+    <td align="center"><img src="stores/app-store/raw/vi-6-toolbar.png" alt="iOS thanh công cụ" width="180"><br>Thanh công cụ</td>
+    <td align="center"><img src="stores/app-store/raw/vi-7-search.png" alt="iOS tìm kiếm" width="180"><br>Tìm kiếm</td>
+  </tr>
+</table>
+
+### Android
+
+<table>
+  <tr>
+    <th colspan="3">English</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="stores/google-play/captures/en-home-raw.png" alt="Android home" width="180"><br>Home</td>
+    <td align="center"><img src="stores/google-play/captures/en-library-raw.png" alt="Android library" width="180"><br>Library</td>
+    <td align="center"><img src="stores/google-play/captures/en-reader-raw.png" alt="Android reader" width="180"><br>Reader</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="stores/google-play/captures/en-reader-chrome-raw.png" alt="Android reader controls" width="180"><br>Reader controls</td>
+    <td align="center"><img src="stores/google-play/captures/en-listen-raw.png" alt="Android listen" width="180"><br>Listen</td>
+    <td align="center"><img src="stores/google-play/captures/en-curl-raw.png" alt="Android page curl" width="180"><br>Page curl</td>
+  </tr>
+  <tr>
+    <th colspan="3">Tiếng Việt</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="stores/google-play/captures/vi-home-raw.png" alt="Android trang chủ" width="180"><br>Trang chủ</td>
+    <td align="center"><img src="stores/google-play/captures/vi-library-raw.png" alt="Android thư viện" width="180"><br>Thư viện</td>
+    <td align="center"><img src="stores/google-play/captures/vi-reader-raw.png" alt="Android trình đọc" width="180"><br>Trình đọc</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="stores/google-play/captures/vi-listen-raw.png" alt="Android nghe đọc" width="180"><br>Nghe đọc</td>
+    <td align="center"><img src="stores/google-play/captures/vi-curl-raw.png" alt="Android lật trang" width="180"><br>Lật trang</td>
+    <td></td>
   </tr>
 </table>
 
@@ -67,9 +121,9 @@ Platform source code is maintained on separate branches in this repository:
 
 | Platform | Source branch | Development guide |
 |---|---|---|
-| Web | [`web`](https://github.com/cuongdq88/openbook/tree/web) | [Web README](https://github.com/cuongdq88/openbook/blob/web/README.md) |
-| iOS | [`ios`](https://github.com/cuongdq88/openbook/tree/ios) | [iOS guide](https://github.com/cuongdq88/openbook/blob/ios/docs/README.md) |
-| Android | [`android`](https://github.com/cuongdq88/openbook/tree/android) | [Android guide](https://github.com/cuongdq88/openbook/blob/android/docs/README.md) |
+| Web | [`web`](https://github.com/ELEARNING-EDU/openbook/tree/web) | [Web README](https://github.com/ELEARNING-EDU/openbook/blob/web/README.md) |
+| iOS | [`ios`](https://github.com/ELEARNING-EDU/openbook/tree/ios) | [iOS guide](https://github.com/ELEARNING-EDU/openbook/blob/ios/docs/README.md) |
+| Android | [`android`](https://github.com/ELEARNING-EDU/openbook/tree/android) | [Android guide](https://github.com/ELEARNING-EDU/openbook/blob/android/docs/README.md) |
 
 The current branch contains shared documentation and showcase assets. See each platform guide for environment requirements, setup, and testing instructions.
 
@@ -123,9 +177,9 @@ Mã nguồn các nền tảng hiện được duy trì trên những nhánh riê
 
 | Nền tảng | Nhánh mã nguồn | Hướng dẫn phát triển |
 |---|---|---|
-| Web | [`web`](https://github.com/cuongdq88/openbook/tree/web) | [README web](https://github.com/cuongdq88/openbook/blob/web/README.md) |
-| iOS | [`ios`](https://github.com/cuongdq88/openbook/tree/ios) | [Hướng dẫn iOS](https://github.com/cuongdq88/openbook/blob/ios/docs/README.md) |
-| Android | [`android`](https://github.com/cuongdq88/openbook/tree/android) | [Hướng dẫn Android](https://github.com/cuongdq88/openbook/blob/android/docs/README.md) |
+| Web | [`web`](https://github.com/ELEARNING-EDU/openbook/tree/web) | [README web](https://github.com/ELEARNING-EDU/openbook/blob/web/README.md) |
+| iOS | [`ios`](https://github.com/ELEARNING-EDU/openbook/tree/ios) | [Hướng dẫn iOS](https://github.com/ELEARNING-EDU/openbook/blob/ios/docs/README.md) |
+| Android | [`android`](https://github.com/ELEARNING-EDU/openbook/tree/android) | [Hướng dẫn Android](https://github.com/ELEARNING-EDU/openbook/blob/android/docs/README.md) |
 
 Nhánh hiện tại chứa tài liệu dùng chung và ảnh giới thiệu. Hướng dẫn từng nền tảng có yêu cầu môi trường, cách cài đặt và kiểm thử.
 
