@@ -1,71 +1,72 @@
-# STRICT PROJECT SCOPE &amp; SKILL ACCESS RULES
+# OpenBook — hướng dẫn riêng cho agents
 
-## 1. Project Isolation (Bắt buộc)
+## Quy tắc chung
 
-Chỉ được phép đọc, phân tích, tìm kiếm và chỉnh sửa mã nguồn nằm trong **thư mục dự án hiện tại (Current Project Root)**.
+Đọc và tuân theo `/Users/cuong/.agents/agent-rules.md` trước khi làm việc. Đây là file quy tắc
+chung do chủ dự án quản lý; không sao chép nội dung vào repo hoặc sửa file đó trong task dự án.
+Nếu môi trường khác không có file này, báo rõ file thiếu; không tự tìm trong home hay dự án khác.
+Hướng dẫn này bổ sung ngữ cảnh OpenBook; đọc thêm AGENTS.md trong worktree/module được giao.
 
-- Xác định Project Root từ workspace hiện đang mở.
-- Chỉ truy cập các file, thư mục và tài nguyên thuộc Project Root.
-- **TUYỆT ĐỐI KHÔNG** đọc, tìm kiếm, quét hoặc phân tích mã nguồn của các dự án khác.
-- Không tự ý truy cập thư mục cha, thư mục ngang cấp hoặc workspace khác.
-- Không thực hiện tìm kiếm trên toàn bộ máy tính, home directory hoặc các repository không thuộc dự án hiện tại.
-- Không tự ý mở hoặc tham chiếu code của dự án khác, kể cả khi có quyền truy cập.
+## Sản phẩm và cấu trúc workspace
 
-## 2. Skill Access Policy
+OpenBook là bộ ứng dụng khám phá và đọc sách tiếng Việt/Anh:
 
-Chỉ được đọc và sử dụng các skills thực sự liên quan đến nhiệm vụ hiện tại.
+| Thư mục / nhánh | Vai trò | Điểm vào |
+|---|---|---|
+| Gốc / `master` | Tài liệu chung, roadmap và ảnh giới thiệu; không phải source app | `README.md`, `docs/PLAN.md`, `stores/` |
+| `android/` / `android` | App Kotlin/Jetpack Compose, Hilt, một module `:app` | `docs/README.md`, `docs/PROJECT_STATE.md`, `app/src/main/java/com/elearning/openbook/` |
+| `ios/` / `ios` | App SwiftUI + UIKit/CoreText, page curl qua UIPageViewController | `docs/README.md`, `docs/PROJECT_STATE.md`, `EpubReader/`, `EpubReaderTests/` |
+| `web/` / `web` | Website Next.js/React, MongoDB/Mongoose, Auth.js | README và cấu hình của worktree web |
 
-Nguồn skills được phép:
+Các thư mục nền tảng là **Git worktree độc lập**, không phải module được master theo dõi;
+`.gitignore` gốc bỏ qua cả ba. Kiểm tra `git status`/HEAD tại đúng worktree trước khi sửa và
+review diff riêng từng worktree. Không checkout nhánh để thay thế một worktree đang tồn tại.
+Bảng này là bản đồ, không tự cấp quyền đọc/sửa nền tảng khác: chỉ truy cập worktree mà task
+cho phép. Task đối chiếu Android/iOS có thể đọc cả hai; task một nền tảng giữ trong nền tảng đó.
 
-- Skills nằm trong Project Root.
-- Skills được cung cấp chính thức bởi môi trường AI Agent, kể cả khi nằm ngoài Project Root, với điều kiện chỉ đọc đúng file hướng dẫn skill liên quan và các tài nguyên cần thiết của skill đó.
+## Đọc tài liệu đúng mục đích
 
-Quy định:
+- `README.md` gốc: giới thiệu và tính năng công khai, không phải bằng chứng triển khai đầy đủ.
+- `docs/PLAN.md` gốc: roadmap chung Android/iOS; trạng thái từng nền tảng phải có bằng chứng code.
+- Trong worktree app: `docs/README.md` hướng dẫn phát triển; `docs/PROJECT_STATE.md` kiến trúc;
+  `docs/TASKS.md`, `TODO.md` việc đang mở; `docs/SESSION_HANDOFF.md` bàn giao nếu có.
+- Checkpoint có thể cũ (đường dẫn, HEAD, số test, thiết bị); đối chiếu Git và file thật trước khi dùng.
+- Không tự đánh dấu xong vì tên class/từ khoá xuất hiện. Phân biệt code đã có, test đã chạy và QA
+  thiết bị còn thiếu. Khi cập nhật roadmap ghi ngày, HEAD, bằng chứng và phần chưa xác minh.
 
-- Không quét toàn bộ thư mục skills khi không cần thiết.
-- Không đọc những skills không liên quan.
-- Không sử dụng skills làm lý do để truy cập mã nguồn của dự án khác.
-- Ưu tiên sử dụng skills đã được cung cấp trong context trước khi đọc thêm file.
+## Ràng buộc ứng dụng di động
 
-## 3. File Access &amp; Search Restrictions
+- Offline-first, thư viện cá nhân trên thiết bị, không yêu cầu tài khoản; không tự thêm quyền
+  Internet, cloud/sync, analytics mạng hoặc tải model. Web có nhu cầu mạng riêng.
+- Lõi cần bảo toàn: EPUB import, page curl, lưu chapter + character offset, tìm kiếm bỏ dấu,
+  selection/bookmark/highlight/note, TTS theo câu và tự chuyển trang.
+- Android: Compose UI; `reader/` render/settings/TTS; `epub/` parse/HTML; `library/` lưu trữ/stats;
+  `playback/` media service; SharedPreferences và file EPUB trong thư mục riêng của app.
+- iOS: `App/`, `Library/`, `Home/`, `Reader/`, `Domain/`, `Data/`; UserDefaults + file EPUB;
+  SpeechController dùng AVSpeechSynthesizer và remote commands. Không thêm thư viện tuỳ tiện.
+- Hỗ trợ UI Việt/Anh, sáng/tối và hai cột; thay đổi chuỗi phải cập nhật cả hai ngôn ngữ.
+- Import phải giữ file cũ khi lỗi, chặn ZIP quá lớn trước cấp phát và từ chối DRM. Offset phải
+  thống nhất với engine (đặc biệt UTF-16/CoreText); tránh lưu page làm nguồn vị trí duy nhất.
+- Tính năng song song phải theo hành vi tương đương, tích hợp đúng API từng hệ điều hành;
+  Android Auto không phải yêu cầu iOS. Không mang API Android vào kế hoạch iOS.
 
-- Giới hạn mọi thao tác `read`, `search`, `grep`, `glob`, `find`, `list` trong Project Root.
-- Chỉ đọc những file cần thiết để hoàn thành nhiệm vụ.
-- Không tự động đọc toàn bộ repository khi nhiệm vụ chỉ liên quan đến một module hoặc một số file.
-- Không truy cập code thông qua symlink hoặc đường dẫn gián tiếp trỏ ra ngoài Project Root.
-- Không sử dụng đường dẫn tuyệt đối bên ngoài Project Root để truy cập mã nguồn.
-- Không tìm kiếm sang các project khác nhằm lấy ví dụ hoặc tái sử dụng code.
+## Kiểm chứng
 
-## 4. Context &amp; Token Optimization
+Chạy lệnh trong đúng worktree, theo tài liệu và toolchain hiện có:
 
-- Ưu tiên đọc tài liệu dự án và những file liên quan trực tiếp.
-- Tránh đọc file lớn, file sinh tự động, build outputs, dependencies và caches nếu không cần thiết.
-- Không lặp lại việc đọc cùng một file nếu nội dung đã có trong context và còn phù hợp.
-- Chỉ mở rộng phạm vi tìm kiếm khi có căn cứ rõ ràng về sự phụ thuộc trong cùng dự án.
-- Không thu thập context không phục vụ nhiệm vụ.
+- Android: `./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleDebug` khi thay code phù hợp.
+- iOS: `xcodebuild test -project EpubReader.xcodeproj -scheme EpubReader -configuration Debug
+  -destination 'platform=iOS Simulator,id=<SIMDECK_DEVICE_UDID>' -derivedDataPath build/dd`.
+  Chọn simulator có thật qua SimDeck; không sao chép lệnh boot thủ công từ README cũ.
+- EPUB corpus trong `build/qa` có thể thiếu và làm test skip; báo số skip, không gọi đó là đủ QA.
+- Gesture/curl, TTS nền, tai nghe/lock screen, VoiceOver/TalkBack cần kiểm chứng tương ứng;
+  unit test không chứng minh các luồng thiết bị này hoạt động.
+- Task chỉ sửa tài liệu: kiểm tra diff, đường dẫn, HEAD và tính nhất quán; không bắt buộc build app.
+- Không commit/push/publish, thay cấu hình store hoặc thao tác signing nếu chưa được yêu cầu.
 
-## 5. Execution &amp; Modification Safety
+## Cập nhật và bàn giao
 
-- Chỉ chỉnh sửa file thuộc Project Root.
-- Không chạy script hoặc command có tác dụng lên các project khác.
-- Không tự ý cài đặt hoặc thay đổi cấu hình toàn cục.
-- Không chỉnh sửa shared libraries, global configurations hoặc external repositories.
-- Nếu cần truy cập tài nguyên ngoài phạm vi cho phép, phải giải thích lý do và yêu cầu người dùng chấp thuận trước.
-
-## 6. Mandatory Behavior
-
-Trước khi thực hiện nhiệm vụ:
-
-1. Xác định Project Root.
-2. Xác định các file/module liên quan trực tiếp.
-3. Xác định skills cần thiết.
-4. Chỉ đọc những tài nguyên đã xác định.
-5. Thực hiện nhiệm vụ trong phạm vi được phép.
-
-**HARD RULE:**
-
-Never read, scan, search, inspect, or modify source code belonging to another project.
-
-Never expand the project scope without explicit user authorization.
-
-These restrictions apply to all tools, subagents, background tasks, shell commands, and delegated operations.
+Giữ roadmap chung ở master, checkpoint/task chi tiết ở worktree sở hữu code. Chỉ sửa tài liệu
+thuộc phạm vi được giao; không đồng bộ toàn bộ file giữa các nhánh. Báo rõ file đã sửa, kiểm tra
+đã chạy, phần chưa kiểm chứng và bước tiếp theo. Hướng dẫn cho Claude nằm trong `CLAUDE.md`
+và dẫn về file này để tránh hai bản quy tắc riêng lệch nhau.
