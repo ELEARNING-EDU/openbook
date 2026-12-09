@@ -60,7 +60,7 @@
     <string name="open_library">Mở Thư viện</string>
     <string name="browse_library">Xem thư viện</string>
     <string name="loading_library">Đang tải thư viện…</string>
-    <string name="import_epub">Nhập EPUB</string>
+    <string name="import_epub">Nhập sách</string>
     <string name="continue_reading">Đọc tiếp</string>
     <string name="read_percent">Đã đọc %1$d%%</string>
     <string name="percent_read">%1$d%%</string>
@@ -271,4 +271,14 @@
     <string name="highlight_color_pink">Hồng</string>
     <string name="customize_cancel">Huỷ thay đổi</string>
     <string name="customize_keep">Giữ thay đổi</string>
+    <string name="book_zoom">Phóng to</string>
+    <string name="book_retry">Thử lại</string>
+    <string name="book_error_unsupported">Định dạng sách này chưa được hỗ trợ.</string>
+    <string name="book_error_corrupt">Không đọc được sách. File có thể bị hỏng.</string>
+    <string name="book_error_protected">Chưa hỗ trợ sách có mật khẩu hoặc mã hoá.</string>
+    <string name="book_error_too_large">Sách vượt giới hạn dung lượng được hỗ trợ.</string>
+    <string name="book_error_layout">Chưa hỗ trợ kiểu bố cục của sách này.</string>
+    <string name="book_error_codec">Sách có định dạng ảnh hoặc kiểu nén chưa được hỗ trợ.</string>
+    <string name="book_zoom_out">Thu nhỏ</string>
+    <string name="book_zoom_in">Phóng to</string>
 </resources>

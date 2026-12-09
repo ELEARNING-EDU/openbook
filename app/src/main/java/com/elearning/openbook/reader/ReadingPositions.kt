@@ -54,7 +54,7 @@ interface SavedPlaces {
     fun of(bookId: String): ReadingPosition?
 }
 
-class ReadingPositions(context: Context) : SavedPlaces {
+class ReadingPositions(context: Context, private val fixed: FixedPageStore) : SavedPlaces {
 
     private val prefs = context.applicationContext
         .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -73,11 +73,12 @@ class ReadingPositions(context: Context) : SavedPlaces {
 
     /** Every started book's place, for Home's "carry on" row and the shelf. */
     fun allPositions(): Map<String, ReadingPosition> =
-        prefs.all.keys.mapNotNull { id -> of(id)?.let { id to it } }.toMap()
+        prefs.all.keys.mapNotNull { id -> of(id)?.let { id to it } }.toMap() + fixed.all()
 
     /** A deleted book must not leave a place behind that a new import could inherit. */
     fun remove(bookId: String) {
         prefs.edit().remove(bookId).apply()
+        fixed.remove(bookId)
     }
 
     private companion object {

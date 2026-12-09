@@ -230,6 +230,6 @@ class AppViewModel @Inject constructor(
         _state.update { it.copy(reading = reading) }
     }
 
-    private suspend fun <T> withContextIo(block: suspend () -> T): T =
-        kotlinx.coroutines.withContext(Dispatchers.IO) { block() }
+    private suspend fun <T> withContextIo(block: () -> T): T =
+        kotlinx.coroutines.runInterruptible(Dispatchers.IO) { block() }
 }

@@ -13,6 +13,7 @@ import com.elearning.openbook.model.EpubException
 import com.elearning.openbook.model.EpubProblem
 import com.elearning.openbook.settings.TextRepairStore
 import java.io.File
+import com.elearning.openbook.formats.*
 
 /** A book that landed on the shelf, plus what the import's text pass changed in it. */
 data class ImportedBook(val book: BookItem, val cleanup: TextCleanupReport)
@@ -58,7 +59,7 @@ class LibraryStore(context: Context) {
     }
 
     fun books(): List<BookItem> =
-        directory.listFiles { file -> file.isFile && file.name.endsWith(".epub", true) }
+        directory.listFiles { file -> file.isFile && BookFormat.of(file) != null }
             ?.map { file -> describe(file) }
             ?: emptyList()
 
@@ -85,7 +86,7 @@ class LibraryStore(context: Context) {
 
     private fun describe(file: File): BookItem {
         val stored = BookMetadataCodec.decode(metadata.getString(metaKey(file.name), null))
-        val info = runCatching { EpubArchive.readMetadata(file) }.getOrNull()
+        val info = runCatching { BookDocuments.metadata(file, BookFormat.of(file) ?: BookFormat.EPUB) }.getOrNull()
         val importedAt = stored?.importedAt?.takeIf { it > 0L }
             ?: file.lastModified().takeIf { it > 0L }
             ?: System.currentTimeMillis()
@@ -96,6 +97,7 @@ class LibraryStore(context: Context) {
         }
         return BookItem(
             id = file.name,
+            format = BookFormat.of(file) ?: BookFormat.EPUB,
             path = file.absolutePath,
             coverPath = info?.cover?.let { cacheCover(file.name, it) },
             title = tidyTitle(
@@ -166,30 +168,36 @@ class LibraryStore(context: Context) {
 
     /** Copies a document chosen through the Storage Access Framework into the library. */
     fun import(uri: Uri): ImportedBook {
-        val name = sanitise(displayName(uri) ?: "sach-${System.currentTimeMillis()}.epub")
-        val unique = uniqueName(name)
-        val target = File(directory, unique)
+        val incomingName = sanitise(displayName(uri) ?: "sach-${System.currentTimeMillis()}")
+        val staging = File(directory, ".import-${java.util.UUID.randomUUID()}")
+        var target = staging
         val started = android.os.SystemClock.elapsedRealtime()
         try {
             appContext.contentResolver.openInputStream(uri)?.use { input ->
-                target.outputStream().use { output -> input.copyTo(output) }
-            } ?: throw java.io.IOException("the picked document could not be opened")
-
-            // Refuse anything that is not a readable, unencrypted EPUB. The archive
-            // decides which problem it is (not a ZIP, no container, no OPF, empty
-            // spine, DRM); the UI turns that into the matching localized line.
-            val meta = try {
-                EpubArchive.readMetadata(target)
-            } catch (problem: EpubException) {
-                throw problem
-            } catch (t: Throwable) {
-                throw EpubException(EpubProblem.NOT_ZIP, t.message ?: "not an EPUB")
-            }
-
+                staging.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var count = 0L
+                    while (true) {
+                        if (Thread.currentThread().isInterrupted) throw java.io.InterruptedIOException()
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        count += n
+                        if (count > BookLimits.INPUT) throw BookImportException(BookImportError.TOO_LARGE)
+                        output.write(buffer, 0, n)
+                    }
+                }
+            } ?: throw java.io.IOException("document could not be opened")
+            val format = BookProbe.inspect(staging)
+            BookDocuments.metadata(staging, format)
+            val base = incomingName.substringBeforeLast('.', incomingName)
+            val unique = uniqueName("$base.${format.extension}")
+            target = File(directory, unique)
+            if (Thread.currentThread().isInterrupted) throw java.io.InterruptedIOException()
+            if (!staging.renameTo(target)) throw java.io.IOException("could not publish import")
             android.util.Log.i(
                 "LibraryStore",
                 "import ${target.name}: ${android.os.SystemClock.elapsedRealtime() - started} ms, " +
-                    "${target.length()} bytes, lang ${meta.language.ifBlank { "unknown" }}",
+                    "${target.length()} bytes, lang ${format.extension}",
             )
             persist(
                 unique,
@@ -198,7 +206,7 @@ class LibraryStore(context: Context) {
             // Composed Unicode and no invisible characters, so the same text searches,
             // highlights and speaks the same way on every device. The original pick is
             // never touched; only this copy is.
-            val cleanup = if (repair.enabled) {
+            val cleanup = if (repair.enabled && format == BookFormat.EPUB) {
                 TextCleanup.clean(target, words).also {
                     metadata.edit().putBoolean(cleanedKey(unique), true).apply()
                 }
@@ -207,6 +215,7 @@ class LibraryStore(context: Context) {
             }
             return ImportedBook(describe(target), cleanup)
         } catch (t: Throwable) {
+            staging.delete()
             target.delete()
             android.util.Log.w(
                 "LibraryStore",
@@ -260,10 +269,11 @@ class LibraryStore(context: Context) {
     /** Never let a second import silently replace a book already on the shelf. */
     private fun uniqueName(name: String): String {
         if (!File(directory, name).exists()) return name
-        val stem = name.removeSuffix(".epub")
+        val stem = name.substringBeforeLast('.', name)
+        val extension = name.substringAfterLast('.', "epub")
         var counter = 2
         while (true) {
-            val candidate = "$stem ($counter).epub"
+            val candidate = "$stem ($counter).$extension"
             if (!File(directory, candidate).exists()) return candidate
             counter++
         }
@@ -285,7 +295,6 @@ class LibraryStore(context: Context) {
 
     private fun sanitise(name: String): String {
         var base = name.substringAfterLast('/').substringAfterLast('\\')
-        if (!base.endsWith(".epub", ignoreCase = true)) base = "$base.epub"
         base = base.replace(Regex("[^\\p{L}\\p{N}._-]"), "-")
         if (base.startsWith(".")) base = "sach$base"
         return base.ifBlank { "sach-${System.currentTimeMillis()}.epub" }

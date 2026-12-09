@@ -1,0 +1,9 @@
+# Corrections
+
+| Date | Mistake | Preventive check | Kind | Status |
+| --- | --- | --- | --- | --- |
+|2026-12-08|PDF/CBZ used a separate toolbar and modal Zoom button rather than shared reader chrome|Reuse ButtonPair/PairButton and glyphs; remove dedicated Zoom action; native scale clamp/reuse/1x regression plus E1 screenshot matrix|Code removal + instrumentation + device QA|Code/native checks done; actual E1 PDF/CBZ matrix PASS2026-12-09|
+|2026-12-08|Fixed-page viewport reserved header/footer space unlike full-screen text reader|Source contract check_fullscreen_reader.py rejects padding/insets/sizing before page views; safe area only around overlay chrome|Source check + serial lint/unit/build; device pending|Source/mutation contracts +serial gates PASS; E1 frame visible/hidden bounds identical2026-12-09|
+|2026-12-09|Fixed previous/next arrows remained visible after other reader controls hid; fixed reader omitted existing text progress hairline|Hide both arrows with chromeVisible; reuse existing ProgressLine; saved real SimDeck visibility scenario plus timed screenshots|Device scenario + actual UI|CBZ run37/PDF guarded run39 scenario PASS; manual matrix PASS|
+|2026-12-09|Hot debug openBookId intent left CBZ open while evidence filename assumed PDF|run_reader_chrome_scenario.py guards expected format title before input; cold launch for fixture switch|Runtime context guard + mismatch test|PASS: wrong fixture rejected; correct PDF run39 PASS|
+| 2026-12-09 | PDF/CBZ letterbox remained gray against white page paper despite the full viewport. | Native raster assertions require white unused pixels at fit and zoom, while iOS aspect-ratio assertion remains active; actual PDF/CBZ screenshots. | Render test + device QA | PASS: native pixel tests, lint/build, installed PDF/CBZ fit+zoom on E1/iPhone17Pro; build/qa/real-books/QA-page-paper.md |

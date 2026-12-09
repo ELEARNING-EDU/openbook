@@ -139,6 +139,8 @@ fun EpubReaderApp(
                 onEditBook = app::updateMetadata,
                 onDeleteBooks = app::deleteBooks,
             )
+        } else if (book.format.fixed) {
+            FixedPageReaderScreen(book = book, onBack = app::closeBook)
         } else {
             ReaderScreen(
                 book = book,
@@ -191,9 +193,7 @@ fun EpubReaderApp(
             },
             text = {
                 Text(
-                    text = (failedImport as? com.elearning.openbook.model.EpubException)
-                        ?.let { epubProblemText(it.problem) }
-                        ?: stringResource(R.string.import_failed_body),
+                    text = bookProblemText(failedImport),
                     fontFamily = FontFamily.Serif,
                 )
             },

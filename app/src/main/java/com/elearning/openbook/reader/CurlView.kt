@@ -68,6 +68,8 @@ class CurlView @JvmOverloads constructor(
     interface PageSource {
         val pageCount: Int
         fun bitmapFor(index: Int): Bitmap?
+        fun isReady(index: Int): Boolean = true
+        val scaleBitmapsToViewport: Boolean get() = false
 
         /**
          * Rectangles (in view space) covering [sentenceIndex] on [pageIndex], for the
@@ -90,6 +92,28 @@ class CurlView @JvmOverloads constructor(
         }
 
     /** Fired after a turn settles, with the new page index. */
+    var onZoomRequested: (() -> Unit)? = null
+    var onFixedScaleChanged: ((Float) -> Unit)? = null
+    private var fixedScale = 1f
+    private var fixedPinchActive = false
+    private val fixedPinch = android.view.ScaleGestureDetector(context, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScaleBegin(detector: android.view.ScaleGestureDetector): Boolean {
+            fixedScale = 1f
+            fixedPinchActive = true
+            cancelTurn()
+            return true
+        }
+        override fun onScale(detector: android.view.ScaleGestureDetector): Boolean {
+            fixedScale = (fixedScale * detector.scaleFactor).coerceIn(1f, 4f)
+            onFixedScaleChanged?.invoke(fixedScale)
+            return true
+        }
+    })
+    private val fixedZoomGesture = android.view.GestureDetector(context, object : android.view.GestureDetector.SimpleOnGestureListener() {
+        override fun onDown(e: MotionEvent) = true
+        override fun onDoubleTap(e: MotionEvent): Boolean { cancelTurn(); onZoomRequested?.invoke(); return true }
+    })
+
     var onPageChanged: ((Int) -> Unit)? = null
 
     /**
@@ -273,6 +297,7 @@ class CurlView @JvmOverloads constructor(
         }
         if (animator?.isRunning == true || direction != 0) return
         val step = if (target > currentIndex) 1 else -1
+        if (!source.isReady(currentIndex + step)) return
         baseIndex = currentIndex
         direction = step
         animateTo(1f, commit = true)
@@ -380,6 +405,12 @@ class CurlView @JvmOverloads constructor(
 
     // ------------------------------------------------------------------ draw
 
+    private fun drawPageBitmap(canvas: Canvas, bitmap: Bitmap, paint: Paint?) {
+        if (pageSource?.scaleBitmapsToViewport == true) {
+            canvas.drawBitmap(bitmap, null, RectF(0f, 0f, width.toFloat(), height.toFloat()), paint)
+        } else { canvas.drawBitmap(bitmap, 0f, 0f, paint) }
+    }
+
     override fun onDraw(canvas: Canvas) {
         canvas.drawColor(ReaderTheme.paper)
         val source = pageSource ?: return
@@ -388,7 +419,7 @@ class CurlView @JvmOverloads constructor(
         if (w <= 0f || h <= 0f) return
 
         if (direction == 0) {
-            source.bitmapFor(baseIndex)?.let { canvas.drawBitmap(it, 0f, 0f, null) }
+            source.bitmapFor(baseIndex)?.let { drawPageBitmap(canvas, it, null) }
             drawHighlight(canvas, source)
             return
         }
@@ -396,19 +427,19 @@ class CurlView @JvmOverloads constructor(
         val current = source.bitmapFor(baseIndex)
         val target = source.bitmapFor(baseIndex + direction)
         if (current == null || target == null) {
-            (current ?: target)?.let { canvas.drawBitmap(it, 0f, 0f, null) }
+            (current ?: target)?.let { drawPageBitmap(canvas, it, null) }
             return
         }
 
         val fold = foldGeometry(w, h)
         // Nothing has been pulled yet: the page is still lying flat and whole.
         if (fold.sweep <= 0.002f) {
-            canvas.drawBitmap(current, 0f, 0f, null)
+            drawPageBitmap(canvas, current, null)
             return
         }
 
         // 1. the page underneath, uncovered as the sheet lifts away
-        canvas.drawBitmap(target, 0f, 0f, null)
+        drawPageBitmap(canvas, target, null)
 
         // 2. the shadow the lifting sheet casts on it, a band just past the crease
         foldRegion(fold, w, h, from = fold.crease, to = fold.crease + shadowWidth)?.let { band ->
@@ -427,7 +458,7 @@ class CurlView @JvmOverloads constructor(
         foldRegion(fold, w, h, to = fold.crease)?.let { flat ->
             canvas.save()
             canvas.clipPath(flat)
-            canvas.drawBitmap(current, 0f, 0f, null)
+            drawPageBitmap(canvas, current, null)
             canvas.restore()
         }
 
@@ -446,7 +477,7 @@ class CurlView @JvmOverloads constructor(
                 // same reflection the folded-over paper itself was laid out with.
                 canvas.save()
                 canvas.concat(mirrorAbout(fold))
-                canvas.drawBitmap(current, 0f, 0f, faintPaint)
+                drawPageBitmap(canvas, current, faintPaint)
                 canvas.restore()
             }
 
@@ -549,6 +580,12 @@ class CurlView @JvmOverloads constructor(
     private var pressedLong = false
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (onZoomRequested != null) {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) fixedPinchActive = false
+            fixedPinch.onTouchEvent(event)
+            if (event.pointerCount > 1 || fixedPinch.isInProgress || fixedPinchActive) { cancelTurn(); return true }
+            if (fixedZoomGesture.onTouchEvent(event) && event.actionMasked == MotionEvent.ACTION_UP) return true
+        }
         val source = pageSource ?: return false
         if (source.pageCount == 0) return false
 
@@ -701,7 +738,7 @@ class CurlView @JvmOverloads constructor(
         if (direction == 0) {
             if (hypot(dx, dy) <= touchSlop || abs(dx) <= abs(dy) * DRAG_AXIS_FRACTION) return
             val wanted = if (dx < 0f) 1 else -1
-            direction = if (currentIndex + wanted in 0 until source.pageCount) wanted else 0
+            direction = if (currentIndex + wanted in 0 until source.pageCount && source.isReady(currentIndex + wanted)) wanted else 0
             if (direction == 0) return
             dragging = true
         }

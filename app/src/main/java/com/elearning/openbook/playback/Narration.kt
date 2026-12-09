@@ -35,7 +35,7 @@ object Narration {
     fun install(context: Context, reader: SpeechReader) {
         appContext = context.applicationContext
         speech = reader
-        positions = ReadingPositions(context)
+        positions = ReadingPositions(context, com.elearning.openbook.reader.FixedPageStore(context))
         reader.addHighlightHook { sentence -> savePlace(sentence) }
         PlaybackBridge.onToggle = { toggle() }
         PlaybackBridge.onStop = { stop() }

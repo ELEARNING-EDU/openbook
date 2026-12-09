@@ -12,6 +12,7 @@ data class BookItem(
     val finishedAt: Long? = null,
     /** Cached cover image on disk, when the EPUB ships one. */
     val coverPath: String? = null,
+    val format: com.elearning.openbook.formats.BookFormat = com.elearning.openbook.formats.BookFormat.EPUB,
 )
 
 /** A chapter as read straight out of the ZIP, before HTML conversion. */

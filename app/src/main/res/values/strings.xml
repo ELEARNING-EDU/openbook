@@ -61,7 +61,7 @@
     <string name="open_library">Open Library</string>
     <string name="browse_library">Browse the library</string>
     <string name="loading_library">Loading library…</string>
-    <string name="import_epub">Import EPUB</string>
+    <string name="import_epub">Import book</string>
     <string name="continue_reading">Continue reading</string>
     <string name="read_percent">Read %1$d%%</string>
     <string name="percent_read">%1$d%%</string>
@@ -281,4 +281,14 @@
     <string name="highlight_color_pink">Pink</string>
     <string name="customize_cancel">Discard changes</string>
     <string name="customize_keep">Keep changes</string>
+    <string name="book_zoom">Zoom</string>
+    <string name="book_retry">Retry</string>
+    <string name="book_error_unsupported">This book format is not supported.</string>
+    <string name="book_error_corrupt">The book could not be read. It may be damaged.</string>
+    <string name="book_error_protected">Password-protected or encrypted books are not supported.</string>
+    <string name="book_error_too_large">This book exceeds the supported size limits.</string>
+    <string name="book_error_layout">This book layout is not supported.</string>
+    <string name="book_error_codec">An image or compression format in this book is not supported.</string>
+    <string name="book_zoom_out">Zoom out</string>
+    <string name="book_zoom_in">Zoom in</string>
 </resources>

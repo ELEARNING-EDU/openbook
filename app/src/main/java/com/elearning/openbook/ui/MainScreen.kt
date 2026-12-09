@@ -104,6 +104,11 @@ fun MainScreen(
             picker.launch(
                 arrayOf(
                     "application/epub+zip",
+                    "application/pdf",
+                    "application/vnd.comicbook+zip",
+                    "application/x-fictionbook+xml",
+                    "application/x-mobipocket-ebook",
+                    "application/vnd.amazon.mobi8-ebook",
                     "application/octet-stream",
                     "*/*",
                 ),

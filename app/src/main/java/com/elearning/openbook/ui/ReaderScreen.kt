@@ -390,7 +390,7 @@ fun ReaderScreen(
         reader.fail(null)
         val readStart = SystemClock.elapsedRealtime()
         try {
-            raw = withContext(Dispatchers.IO) { EpubArchive.read(File(book.path)) }
+            raw = withContext(Dispatchers.IO) { com.elearning.openbook.formats.BookLoader.loadReflowable(File(book.path), book.format) }
             Log.i(
                 TAG,
                 "read ${File(book.path).name}: ${SystemClock.elapsedRealtime() - readStart} ms, " +
@@ -1989,7 +1989,7 @@ private fun playerHeadline(
 }
 
 @Composable
-private fun ProgressLine(fraction: Float) {
+internal fun ProgressLine(fraction: Float) {
     Box(
         modifier = Modifier
             .fillMaxWidth()

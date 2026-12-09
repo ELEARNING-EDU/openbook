@@ -17,11 +17,19 @@ val releaseKeystore = Properties().apply {
 }
 
 android {
+    ndkVersion = libs.versions.ndk.get()
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = libs.versions.cmake.get()
+        }
+    }
     namespace = "com.elearning.openbook"
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
         applicationId = "com.elearning.openbook"
+        testInstrumentationRunner = "com.elearning.openbook.formats.FormatInstrumentation"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 2026111600

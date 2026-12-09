@@ -35,7 +35,11 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun positions(@ApplicationContext context: Context): ReadingPositions = ReadingPositions(context)
+    fun positions(@ApplicationContext context: Context, fixed: com.elearning.openbook.reader.FixedPageStore): ReadingPositions = ReadingPositions(context, fixed)
+
+    @Provides
+    @Singleton
+    fun fixedPages(@ApplicationContext context: Context): com.elearning.openbook.reader.FixedPageStore = com.elearning.openbook.reader.FixedPageStore(context)
 
     @Provides
     @Singleton
