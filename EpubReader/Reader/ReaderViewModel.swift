@@ -65,7 +65,7 @@ final class ReaderViewModel: ObservableObject {
         Task {
             do {
                 let raw = try await Task.detached(priority: .userInitiated) {
-                    try EpubArchiveReader.read(url: url)
+                    try BookLoader.loadReflowable(url: url, format: BookFormat.of(url) ?? .epub)
                 }.value
 
                 rawChapters = raw.chapters.map {

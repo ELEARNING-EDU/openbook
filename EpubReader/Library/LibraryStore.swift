@@ -9,6 +9,8 @@ import SwiftUI
 final class LibraryStore: ObservableObject {
 
     @Published var books: [BookItem] = []
+    @Published private(set) var importing = false
+    private var importQueue: Task<String?, Never>?
     @Published var importError: String?
     @Published var deleteError: String?
 
@@ -54,7 +56,7 @@ final class LibraryStore: ObservableObject {
         )) ?? []
 
         let epubs = contents
-            .filter { $0.pathExtension.lowercased() == "epub" }
+            .filter { BookFormat.of($0) != nil }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
         var changed = false
@@ -77,7 +79,8 @@ final class LibraryStore: ObservableObject {
                 title: entry?.title ?? parsed?.title ?? url.deletingPathExtension().lastPathComponent,
                 author: entry?.author
                     ?? (parsed?.author.isEmpty == false ? parsed?.author : nil)
-                    ?? L10n.string("library.unknownAuthor")
+                        ?? L10n.string("library.unknownAuthor"),
+                contentRevision: (Self.modifiedDate(url) ?? .distantPast).timeIntervalSince1970
             )
         }
 
@@ -99,7 +102,7 @@ final class LibraryStore: ObservableObject {
         if let cached = parsedPackage[id], cached.modified == modified {
             return cached.package
         }
-        let parsed = try? EpubArchiveReader.readMetadata(url: url)
+        let parsed = try? BookDocuments.metadata(url: url)
         parsedPackage[id] = (modified, parsed)
         return parsed
     }
@@ -115,50 +118,114 @@ final class LibraryStore: ObservableObject {
 
     // MARK: - Importing
 
+    private struct PreparedImport {
+        let staging: URL?
+        let destination: URL
+        let metadata: EpubArchiveReader.Metadata
+        let pageCount: Int?
+    }
+
+    private nonisolated static func prepare(source: URL, directory: URL, staging: URL) throws
+        -> PreparedImport
+    {
+        let originalDestination = directory.appendingPathComponent(source.lastPathComponent)
+        let alreadyStored = source.standardizedFileURL == originalDestination.standardizedFileURL
+        let input = alreadyStored ? source : staging
+        if !alreadyStored { try BookDocuments.copyLimited(from: source, to: staging) }
+        let format = try BookDocuments.validate(url: input)
+        let destination =
+            alreadyStored
+            ? originalDestination
+            : directory.appendingPathComponent(
+                source.deletingPathExtension().lastPathComponent + "." + format.rawValue)
+        let info: EpubArchiveReader.Metadata
+        var count: Int?
+        if format.fixed {
+            let document = try BookDocuments.openFixed(url: input, format: format)
+            count = document.pageCount; document.close()
+            info = EpubArchiveReader.Metadata(
+                title: source.deletingPathExtension().lastPathComponent, author: "")
+        } else {
+            let parsed = try BookDocuments.metadata(url: input)
+            let title =
+                parsed.title == input.deletingPathExtension().lastPathComponent
+                ? source.deletingPathExtension().lastPathComponent : parsed.title
+            info = EpubArchiveReader.Metadata(title: title, author: parsed.author)
+        }
+        try Task.checkCancellation()
+        return PreparedImport(
+            staging: alreadyStored ? nil : staging, destination: destination, metadata: info,
+            pageCount: count)
+    }
+
+    private func publish(_ prepared: PreparedImport) throws -> String {
+        try Task.checkCancellation()
+        let destination = prepared.destination
+        if let staging = prepared.staging {
+            if FileManager.default.fileExists(atPath: destination.path) {
+                _ = try FileManager.default.replaceItemAt(destination, withItemAt: staging)
+            } else {
+                try FileManager.default.moveItem(at: staging, to: destination)
+            }
+        }
+        let id = destination.lastPathComponent
+        parsedPackage[id] = (Self.modifiedDate(destination) ?? .distantPast, prepared.metadata)
+        if metadata[id] == nil {
+            metadata[id] = LibraryMetadata(title: nil, author: nil, importedAt: Date())
+        }
+        if let count = prepared.pageCount {
+            let fixed = FixedPageStore(defaults: defaults)
+            if let previous = fixed.position(bookID: id) {
+                fixed.save(bookID: id, pageIndex: previous.pageIndex, pageCount: count)
+            }
+        }
+        persistMetadata()
+        importError = nil
+        reload()
+        return id
+    }
+
+    /// Synchronous core retained for deterministic store tests. UI uses importBookAsync.
     func importBook(from source: URL) {
         let scoped = source.startAccessingSecurityScopedResource()
-        defer { if scoped { source.stopAccessingSecurityScopedResource() } }
-
-        do {
-            let destination = directory.appendingPathComponent(source.lastPathComponent)
-            let isAlreadyOnTheShelf = source.standardizedFileURL == destination.standardizedFileURL
-
-            if isAlreadyOnTheShelf {
-                try EpubArchiveReader.validate(url: destination)
-            } else {
-                // Stage beside the shelf and validate the copy, so a broken file
-                // never costs the reader the book they already had under this name.
-                let staging = directory.appendingPathComponent(".import-\(UUID().uuidString)")
-                defer { try? FileManager.default.removeItem(at: staging) }
-                try FileManager.default.copyItem(at: source, to: staging)
-                try EpubArchiveReader.validate(url: staging)
-
-                if FileManager.default.fileExists(atPath: destination.path) {
-                    _ = try FileManager.default.replaceItemAt(destination, withItemAt: staging)
-                } else {
-                    try FileManager.default.moveItem(at: staging, to: destination)
-                }
-            }
-
-            // A replaced file must be read again even if its date survived.
-            parsedPackage[destination.lastPathComponent] = nil
-
-            // A book that replaces one of the same name keeps its edited title,
-            // author, import date, finished mark and saved place: the name is the
-            // identity, and the reader wrote those by hand.
-            if metadata[destination.lastPathComponent] == nil {
-                metadata[destination.lastPathComponent] = LibraryMetadata(
-                    title: nil,
-                    author: nil,
-                    importedAt: Date()
-                )
-            }
-            persistMetadata()
-            importError = nil
-            reload()
-        } catch {
-            importError = error.localizedDescription
+        let staging = directory.appendingPathComponent(".import-\(UUID().uuidString)")
+        defer {
+            if scoped { source.stopAccessingSecurityScopedResource() }
+            try? FileManager.default.removeItem(at: staging)
         }
+        do {
+            _ = try publish(Self.prepare(source: source, directory: directory, staging: staging))
+        } catch { importError = error.localizedDescription }
+    }
+
+    /// Serialize incoming documents; copying/probing/native reconstruction stays off the UI thread.
+    func importBookAsync(from source: URL) async -> String? {
+        let previous = importQueue
+        let task = Task { @MainActor () -> String? in
+            _ = await previous?.value
+            importing = true
+            defer { importing = false }
+            let scoped = source.startAccessingSecurityScopedResource()
+            let staging = directory.appendingPathComponent(".import-\(UUID().uuidString)")
+            defer {
+                if scoped { source.stopAccessingSecurityScopedResource() }
+                try? FileManager.default.removeItem(at: staging)
+            }
+            let targetDirectory = directory
+            let worker = Task.detached(priority: .userInitiated) {
+                try Self.prepare(source: source, directory: targetDirectory, staging: staging)
+            }
+            do {
+                let prepared = try await withTaskCancellationHandler(
+                    operation: { try await worker.value }, onCancel: { worker.cancel() })
+                return try publish(prepared)
+            } catch is CancellationError { importError = nil; return nil } catch {
+                importError = error.localizedDescription; return nil
+            }
+        }
+        importQueue = task
+        return await withTaskCancellationHandler(
+            operation: { await task.value }, onCancel: { task.cancel() })
     }
 
     // MARK: - Editing display metadata

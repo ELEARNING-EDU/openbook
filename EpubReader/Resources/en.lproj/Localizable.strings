@@ -251,3 +251,21 @@
 "guide.skip" = "Skip";
 "guide.next" = "Next";
 "guide.start" = "Start reading";
+
+// Additional book formats
+"book.back" = "Back";
+"book.bookmark" = "Bookmark";
+"book.unbookmark" = "Remove bookmark";
+"book.zoom" = "Zoom";
+"book.retry" = "Retry";
+"book.page.seek" = "Page";
+"book.page" = "Page %d";
+"book.error.unsupported" = "This book format is not supported.";
+"book.error.corrupt" = "The book could not be read. It may be damaged.";
+"book.error.protected" = "Password-protected or encrypted books are not supported.";
+"book.error.tooLarge" = "This book exceeds the supported size limits.";
+"book.error.unsupportedLayout" = "This book layout is not supported.";
+"book.error.unsupportedCodec" = "An image or compression format in this book is not supported.";
+
+"book.zoom.out" = "Zoom out";
+"book.zoom.in" = "Zoom in";

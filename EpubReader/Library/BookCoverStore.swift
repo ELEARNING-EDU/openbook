@@ -39,7 +39,7 @@ final class BookCoverStore: ObservableObject {
         let url = book.url
         let task = Task<UIImage?, Never> {
             await Task.detached(priority: .utility) {
-                guard let data = try? EpubArchiveReader.coverData(url: url) else {
+                guard let data = try? BookDocuments.cover(url: url) else {
                     return nil
                 }
                 return BookCoverImage.usableImage(from: data)

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "sample.fb2",
+    "sha256": "1caa4f2b34b7b0657261b3313c26c855069379bc7f7171d882b85eaac9fa5d3b",
+    "source": "OpenBook synthetic generator",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "sample.pdf",
+    "sha256": "50c047afb05eb376fd1de8d3df53c6bc4617337c331a28b585d40859d35694ea",
+    "source": "OpenBook synthetic generator",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "sample.cbz",
+    "sha256": "ccef11cda98b43ecca1543623ed5a4be1543870bdf49d766787c89935d2cf010",
+    "source": "OpenBook synthetic generator",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "xxe.fb2",
+    "sha256": "7c406fc39fe943c70a0b4bbdda2dbd179db34c1c74c4c40e96e62ba6b6320fb6",
+    "source": "OpenBook synthetic generator",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "corrupt.pdf",
+    "sha256": "07c5645f33693441592d266a8e0a5fde233d050bc7f6cd019a17e37e1486bf05",
+    "source": "OpenBook synthetic generator",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "sample.mobi",
+    "sha256": "1af0af1d209283f144492d8465aa1d03d2ed14df6d5896b4935fcfc801bd7714",
+    "source": "OpenBook synthetic generator",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "palmdoc.mobi",
+    "sha256": "bf8b285958b644e3d8c517a12f68f823487a7f2d6b6f5f3bc666f2373848f4ab",
+    "source": "OpenBook synthetic generator",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "sample.azw3",
+    "sha256": "84422e8e7f2699a7a0b13c13d40231cc3a64b07cb4a1a1f7bf33e423004a601e",
+    "source": "OpenBook synthetic generator",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "protected.mobi",
+    "sha256": "c306ae09a5287b3e59aa9ea31e83bdd2b42a92284acc45aebe07c64193012f04",
+    "source": "OpenBook synthetic generator",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "fixed.azw3",
+    "sha256": "0958c03aaed54993e0516e098196bf4377e10288cf893d1bad3364b4911055a9",
+    "source": "OpenBook synthetic generator",
+    "license": "CC0-1.0"
+  },
+  {
+    "id": "huff-hybrid.mobi",
+    "sha256": "560dda58429878a64f73381ffddfcf1a59809e7c669a5222666257df8976a68f",
+    "source": "libmobi v0.12 tests/samples/sample-unicode-huffdic.mobi",
+    "license": "LGPL-3.0-or-later (upstream distribution)"
+  }
+]

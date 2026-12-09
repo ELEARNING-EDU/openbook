@@ -1,5 +1,31 @@
 # Session handoff
 
+## Zoom visibility verification 2026-12-09
+
+- Existing iOS source confirmed PDF/CBZ toolbar+zoom row idle-hide/tap-reveal together; actual12s slider drag remains visible past6.5s, release+idle hides all. Evidence docs/qa/zoom-visibility/QA-2026-12-09.md; no iOS code changes/new build/test counts. Prior178tests/5skip/0fail unchanged-source gate remains documented.
+- User now authorizes Android E1; prior E1availability blocker cleared. Android E1 PDF/CBZ/text-reference/zoom/persistence proof PASS; PDF run39/CBZ run37 saved scenarios PASS with actual fixture titles reconciled. Next action: physical accessibility/audio and independent Claude review remain separate pending gates. No source export/commit.
+
+## Fullscreen correction 2026-12-08
+
+- Removed reserved page header/footer and safe-area padding. Native hosting frame regression RED118..842 vs0..874 →GREEN; fullsuite178tests/5skip/0fail, strict changed lint0. Exactapp SimDeck-installed, fullscreen fit/zoom inspected; see docs/qa/fixed-reader-ui/QA-2026-12-08.md.
+- Keep chrome overlay safe but never inset page. Android finalcode/checks/APK installed; E1visualstillpendingavailability. Next action: remaining actual E1 fullscreen visible/hidden QA when available. No commit/sourceexport; Claude review waiting.
+
+## Checkpoint 2026-12-08 — PDF/CBZ UI correction
+
+- User specified existing text-reader chrome, hidden unsupported controls and transparent floating zoom minus/slider/plus. Shared ReaderToolbarGroup extracted from ReaderView; native zoom remains inside each curl page, scale1–4 synchronized with pinch/slider and1x returns curl. No source export or commit.
+- Final full suite177tests/5skip/0fail (final-checks.log); strict touched/shared-toolbar lint0. Installed exact app via SimDeck; inspected live first pinch/plus/slider on CBZ and PDF curl/bookmark reopen +text reference. Evidence docs/qa/fixed-reader-ui/QA-2026-12-08.md.
+- Final footer alignment inspected on exact reinstalled app; normal launch restored without demoNoAutoHide. Exact next action: Android remaining native/UI handoff; physical-device gesture/VoiceOver matrix when available. Android agent owns Android/E1; UI input waiting for user availability because another app is using E1. Claude Code review remains waiting.
+
+## Checkpoint 2026-12-07 — multi-format local QA
+
+- User approved two-platform implementation and libmobi evaluation/integration. All changes uncommitted; no commit/push/release/signing authorized. User explicitly refuses Anthropic source export; Claude Code review remains waiting.
+- Latest full iOS suite: `build/qa/book-formats/qa-jpeg-orientation-suite.log` PASS175 tests,5 skipped,0 failures. Lint all QA-touched Swift files: `qa-final-lint.log`0 findings. Skips are absent external EPUB corpus.
+- Fixed FB2 declared-cover selection and missing Kindle TOC labels; new real ReaderViewModel integration tests cover FB2/MOBI/PalmDOC/KF8 search, sentence ranges and restyle/landscape offsets. Existing PDF enlarged-raster and queued-close regressions green.
+- PDF session500turn/zoom image-budget test PASS (`qa-500turn-session.log`); proves retained CGImage budget, not whole-process memory or UIKit transient allocations.
+- Live iPhone: PDF curl/zoom/bookmark reopen, FB2 Unicode/styles, AZW3 renderer, vi dark shell, grid CBZ dark colour preservation, zoom/pan/pinch observed. iPad compatibility mode CBZ curl and zoom observed after SimDeck restart. Report+inspected screenshots: `docs/qa/book-formats/QA-2026-12-07.md`.
+- Exact next action: remaining physical-device audio/VoiceOver/rotation and provider/annotations matrix when available. Dynamic Type live large→normal now preserves aspect via bounds-driven drawing + native pager containment; pixel regression tall→short→tall PASS. JPEG EXIF6 geometry/render PASS. Original content size large/light restored. Do not claim all AC pass or independent review complete. Android agent owns E1 and Android changes; E2 belongs to another session, do not touch.
+
+
 ## Checkpoint 2026-11-11 (evening) — Claude, Android + iOS parity session
 
 - Owner rule: Android and iOS are built together; shared notes on master: `docs/PARITY.md` (gaps, decisions,
@@ -709,3 +735,28 @@ Chưa commit gì trong lần này; thay đổi nằm trên 3 tệp đã sửa + 
   `onScrollGeometryChange` + fade 0.2 s.
 - Ẩn scroll indicator dọc ở cả Home và Library (`.scrollIndicators(.hidden)`).
 - Ảnh: `build/qa/home-demo/home-title-phone.png`, `library-title-phone.png`.
+
+## 2026-12-09 — fixed-page paper background
+User explicitly chose aspect-fit with unused space matching page paper. Replaced gray letterbox with white paper for fit/curl/zoom; no crop or image stretching. Native pixel checks added. Android lint/unit/build and iOS focused layout tests running; strict Swift lint passed. Next: inspect page-paper logs, install exact builds, inspect PDF/CBZ screenshots on SimDeck E1/iPhone17Pro. Claude external review remains pending; no source export.
+
+Verified completion: Android gates PASS163tests/33skip/0fail, native pixel checks+500turn PASS; iOS3focused layout tests PASS and strict lint0. Exact builds installed and real PDF/CBZ fit+zoom screenshots inspected on both SimDeck devices. Evidence/commands: root build/qa/real-books/QA-page-paper.md. Next: user visual acceptance; external Claude review remains waiting.
+
+## 2026-12-09 — physical iPhone installation
+User explicitly requested app plus real PDF/CBZ on physical iPhone. Device iPro00008110-0008190214FB801E. Device Debug build with existing signing/team PASS (`build/qa/fixed-reader-ui/physical-device-build.log`); installed via devicectl successfully. Copied PDF-Alice-in-Wonderland.pdf (711671bytes,69pages) and CBZ-Pepper-and-Carrot-The-Tavern.cbz (7272444bytes,12pages) into Documents/Books via appDataContainer. Post-install listing confirms both new books and both existing EPUBs retained. No signing configuration changed; no uninstall/reset/commit/source export. User will perform physical visual/gesture acceptance.
+
+## 2026-12-09 — zoom contrast on physical iPhone
+User reports white zoom control disappears on white paper. Fixed-page zoom slider now uses white tint multiplied by existing brown accent, coloring its white thumb and track without adding toolbar background; magnifier glyphs use existing dark ink independent of text-reader night theme. Swift strict lint0. Simulator focused tests and device Debug build running in zoom-contrast logs. Next: install tested simulator app, inspect PDF/CBZ1x thumb contrast and drag/auto-hide, then install updated device app preserving both books. No source export.
+
+Zoom contrast verified: strict swift-format0; focused layout/zoom tests3pass0fail; device Debug build PASS. Installed simulator PDF and CBZ screenshots inspected; check_zoom_thumb_contrast.py fails old white thumb (1:1) and passes both new1x thumbs (≥3:1), above/below track. Evidence in root build/qa/real-books/ios-zoom-contrast-{pdf,cbz}.png. Physical iPhone install and normal launch SUCCESS; no data reset. Physical visual acceptance remains with user; full corpus suite and timed drag/auto-hide not rerun for this3line style-only change.
+
+## 2026-12-09 — EPUB last-page/audio/swipe crash
+Physical crash report copied locally to build/qa/epub-audio-crash/physical-080155.ips. SIGABRT in UIPageViewController transition validation during _handlePanGesture, matching user's swipe report. Text curl data source returned final sheet's back with no following front. New PageCurlBoundaryTests fails RED twice (1page/3pages), while interior/reverse traversal passes. Minimal guard now refuses forward curl when next front does not exist. Full iOS suite running full-green.log; physical signed build running device-build.log. Next: inspect full suite, install exact simulator build, verify last-page audio/end swipe/reverse/reopen; install on physical iPhone, retain all books. No source export, no commit.
+
+2026-12-09 EPUB last-page/audio crash: fixed incomplete final curl sheet. Boundary regression RED→GREEN; full180tests/5skip/0fail, no new lint findings (10pre-existing pager findings). Actual EPUB audio-playing13/13 forward/reverse PASS; exact signed build installed and launched on physical iPhone. Report docs/qa/epub-audio-crash/QA-2026-12-09.md. Next: user physical retest; external Claude review remains waiting. All user data preserved.
+
+## 2026-12-09 — unresolved vertical swipe crash (user correction)
+Previous end-boundary fix does NOT resolve reported physical crash. User clarifies swipe UP from bottom around Settings button. New physical crash physical-081426.ips still SIGABRT UIPageViewController transition validation / _handlePanGesture. UUID2405928D-946A-347F-9D66-E601DED27E02 matches exact installed device debug dylib, ruling out stale install. Simulator vertical (.9,.925)→(.9,.5)220ms and (.87,.945)→(.82,.4)320ms with last-page/audio-playing did NOT crash; cannot claim reproduction/fix.
+
+Live physical console attached through devicectl process launch --console, command session41998; log build/qa/epub-audio-crash/vertical-physical-console.log. User asked asynchronously to reproduce once on physical iPhone and reply xong; required input pending. Last check only3consolelines/noexception. No new product code edited this turn. Next exact action: after user reproduces, parse log for uncaught exception reason (crash IPS lacks reason), verify affected controller count/state, write failing regression for actual vertical transition before another fix. Keep all existing changes and data. No source export.
+
+User follow-up: vertical swipe no longer reproduces currently. Live console session41998 ended with exit code0, with no uncaught exception recorded. It includes audio-session OSStatus -50 and speech stop/replace callbacks; no evidence currently connects that warning to earlier UIKit SIGABRT. Do not treat as resolved or change audio handling speculatively. Previous physical crash reports retained; vertical failure remains intermittent/unresolved. Next: if it recurs, capture console during exact gesture and preserve page/audio/chrome state before editing. No new product changes for this follow-up.

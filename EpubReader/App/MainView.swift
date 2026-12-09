@@ -190,17 +190,15 @@ struct MainView: View {
     /// DRM and damaged-file errors, same duplicate-name rule as the picker. The
     /// access scope is taken inside `importBook`.
     private func importAndOpen(_ url: URL) {
-        let id = url.lastPathComponent.removingPercentEncoding ?? url.lastPathComponent
-        library.importBook(from: url)
-
-        guard library.importError == nil,
-              let book = library.books.first(where: { $0.id == id })
-        else {
-            // The existing import-failed alert lives on the library screen.
-            tab = .library
-            return
+        Task {
+            guard let id = await library.importBookAsync(from: url),
+                let book = library.books.first(where: { $0.id == id })
+            else {
+                tab = .library
+                return
+            }
+            show(book)
         }
-        show(book)
     }
 
     private func show(_ book: BookItem) {

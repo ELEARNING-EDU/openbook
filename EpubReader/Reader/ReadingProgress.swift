@@ -31,14 +31,27 @@ final class ReadingProgressStore: ObservableObject {
 
     static let shared = ReadingProgressStore()
 
-    @Published private(set) var positions: [String: BookProgress] = [:]
+    @Published private var textPositions: [String: BookProgress] = [:]
 
+    let fixed: FixedPageStore
+    var positions: [String: BookProgress] {
+        var result = textPositions
+        for (id, place) in fixed.all {
+            result[id] = BookProgress(
+                chapter: 0, offset: 0,
+                fraction: Double(place.pageIndex + 1) / Double(place.pageCount),
+                page: place.pageIndex,
+                pageCount: place.pageCount, updated: place.updatedAt)
+        }
+        return result
+    }
     private static let key = "readerPositions"
 
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        self.fixed = FixedPageStore(defaults: defaults)
         load()
     }
 
@@ -70,7 +83,7 @@ final class ReadingProgressStore: ObservableObject {
             return
         }
 
-        positions[bookID] = BookProgress(
+        textPositions[bookID] = BookProgress(
             chapter: chapter,
             offset: offset,
             fraction: clamped,
@@ -84,7 +97,8 @@ final class ReadingProgressStore: ObservableObject {
     /// Forgets the place in a book that has left the shelf.
     func remove(bookID: String) {
         guard positions[bookID] != nil else { return }
-        positions[bookID] = nil
+        fixed.remove(bookID: bookID)
+        textPositions[bookID] = nil
         persist()
     }
 
@@ -94,11 +108,11 @@ final class ReadingProgressStore: ObservableObject {
         guard let data = defaults.data(forKey: Self.key),
               let decoded = try? JSONDecoder().decode([String: BookProgress].self, from: data)
         else { return }
-        positions = decoded
+        textPositions = decoded
     }
 
     private func persist() {
-        guard let data = try? JSONEncoder().encode(positions) else { return }
+        guard let data = try? JSONEncoder().encode(textPositions) else { return }
         defaults.set(data, forKey: Self.key)
     }
 }

@@ -7,6 +7,8 @@ struct BookItem: Identifiable, Hashable {
     let url: URL
     let title: String
     let author: String
+    var contentRevision: TimeInterval = 0
+    var format: BookFormat { BookFormat.of(url) ?? .epub }
 }
 
 /// A chapter after HTML conversion.

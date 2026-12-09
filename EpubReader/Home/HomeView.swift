@@ -172,7 +172,7 @@ struct HomeView: View {
                 openStatsSheetIfAsked()
             }
             .navigationDestination(for: BookItem.self) { book in
-                ReaderView(book: book)
+                BookReaderView(book: book)
             }
             .preferredColorScheme(readerScheme)
             // No navigation bar at all: the screen has no title, and the gear

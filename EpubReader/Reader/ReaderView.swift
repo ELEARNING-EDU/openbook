@@ -1833,68 +1833,34 @@ struct ReaderView: View {
     /// rest of the toolbar — never left standing on its own while the voice reads,
     /// but never taken away either: a tap on the page's edge is how it is called
     /// back, and it must answer that tap like every other button does.
-    private var leftGroup: [ToolbarButton] {
+    private var leftGroup: [ReaderToolbarButton] {
         [
-            ToolbarButton(symbol: "chevron.left", label: L10n.string("reader.back")) { dismiss() },
-            ToolbarButton(symbol: "list.bullet", label: L10n.string("reader.contents")) {
+            ReaderToolbarButton(symbol: "chevron.left", label: L10n.string("reader.back")) {
+                dismiss()
+            },
+            ReaderToolbarButton(symbol: "list.bullet", label: L10n.string("reader.contents")) {
                 tocSection = 0
                 showTOC = true
-            }
+            },
         ]
     }
 
-    private var rightGroup: [ToolbarButton] {
+    private var rightGroup: [ReaderToolbarButton] {
         [
-            ToolbarButton(symbol: "magnifyingglass", label: L10n.string("reader.search")) {
+            ReaderToolbarButton(symbol: "magnifyingglass", label: L10n.string("reader.search")) {
                 showSearch = true
             },
-            ToolbarButton(
+            ReaderToolbarButton(
                 symbol: isPageMarked ? "bookmark.fill" : "bookmark",
                 label: L10n.string(isPageMarked ? "reader.bookmark.remove" : "reader.bookmark.add")
             ) {
                 toggleBookmark()
-            }
+            },
         ]
     }
 
-    /// One toolbar control.
-    private struct ToolbarButton: Identifiable {
-        let id = UUID()
-        let symbol: String
-        let label: String
-        /// Drawn back a little: the way out of the book steps into the background
-        /// while the voice is the thing in hand.
-        var dimmed = false
-        let action: () -> Void
-    }
-
-    /// One or two icons sharing a single capsule, divided by a hairline. Every
-    /// icon keeps the same 44pt target, so grouping changes the look and not the
-    /// size of anything.
-    private func buttonPair(_ buttons: [ToolbarButton]) -> some View {
-        HStack(spacing: 0) {
-            ForEach(Array(buttons.enumerated()), id: \.element.id) { index, button in
-                if index > 0 {
-                    Rectangle()
-                        .fill(palette.swiftInk.opacity(0.14))
-                        .frame(width: 1, height: 22)
-                }
-
-                Button(action: button.action) {
-                    Image(systemName: button.symbol)
-                        .font(.system(size: ReaderMetrics.buttonIconSize, weight: .semibold))
-                        .foregroundStyle(palette.swiftInk)
-                        .opacity(button.dimmed ? 0.5 : 1)
-                        .frame(width: ReaderMetrics.buttonSize, height: ReaderMetrics.buttonSize)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(button.label)
-            }
-        }
-        .background(Capsule().fill(palette.controlFill))
-        .overlay(Capsule().strokeBorder(palette.swiftInk.opacity(0.14)))
-        .shadow(color: .black.opacity(0.20), radius: 7, y: 3)
+    private func buttonPair(_ buttons: [ReaderToolbarButton]) -> some View {
+        ReaderToolbarGroup(buttons: buttons, palette: palette)
     }
 
     /// Marks the page, or clears the mark it already carries. The mark is kept as a
@@ -2213,5 +2179,45 @@ private extension View {
     /// The contents sheet's lists sit on the reader's paper, like Android's.
     func tocListStyle() -> some View {
         listStyle(.plain).scrollContentBackground(.hidden)
+    }
+}
+
+struct ReaderToolbarButton: Identifiable {
+    let id = UUID()
+    let symbol: String
+    let label: String
+    /// Drawn back a little: the way out of the book steps into the background
+    /// while the voice is the thing in hand.
+    var dimmed = false
+    let action: () -> Void
+}
+
+struct ReaderToolbarGroup: View {
+    let buttons: [ReaderToolbarButton]
+    let palette: ReaderPalette
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(buttons.enumerated()), id: \.element.id) { index, button in
+                if index > 0 {
+                    Rectangle()
+                        .fill(palette.swiftInk.opacity(0.14))
+                        .frame(width: 1, height: 22)
+                }
+
+                Button(action: button.action) {
+                    Image(systemName: button.symbol)
+                        .font(.system(size: ReaderMetrics.buttonIconSize, weight: .semibold))
+                        .foregroundStyle(palette.swiftInk)
+                        .opacity(button.dimmed ? 0.5 : 1)
+                        .frame(width: ReaderMetrics.buttonSize, height: ReaderMetrics.buttonSize)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(button.label)
+            }
+        }
+        .background(Capsule().fill(palette.controlFill))
+        .overlay(Capsule().strokeBorder(palette.swiftInk.opacity(0.14)))
+        .shadow(color: .black.opacity(0.20), radius: 7, y: 3)
     }
 }

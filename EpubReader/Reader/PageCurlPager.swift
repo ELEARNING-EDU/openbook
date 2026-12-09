@@ -477,7 +477,9 @@ extension PageCurlBook: UIPageViewControllerDataSource, UIPageViewControllerDele
             guard pages.indices.contains(next) else { return nil }
             return front(at: next)
         }
-        // The sheet being turned shows its back before the next page appears.
+        // A double-sided curl needs both this back and the next front. At the
+        // end of the book, a lone back makes UIKit reject the swipe transition.
+        guard pages.indices.contains(side.pageIndex + 1) else { return nil }
         return back(at: side.pageIndex)
     }
 

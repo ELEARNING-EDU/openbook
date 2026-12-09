@@ -251,3 +251,21 @@
 "guide.skip" = "Bỏ qua";
 "guide.next" = "Tiếp";
 "guide.start" = "Bắt đầu đọc";
+
+// Additional book formats
+"book.back" = "Quay lại";
+"book.bookmark" = "Đánh dấu trang";
+"book.unbookmark" = "Bỏ dấu trang";
+"book.zoom" = "Phóng to";
+"book.retry" = "Thử lại";
+"book.page.seek" = "Trang";
+"book.page" = "Trang %d";
+"book.error.unsupported" = "Định dạng sách này chưa được hỗ trợ.";
+"book.error.corrupt" = "Không đọc được sách. File có thể bị hỏng.";
+"book.error.protected" = "Chưa hỗ trợ sách có mật khẩu hoặc mã hoá.";
+"book.error.tooLarge" = "Sách vượt giới hạn dung lượng được hỗ trợ.";
+"book.error.unsupportedLayout" = "Chưa hỗ trợ kiểu bố cục của sách này.";
+"book.error.unsupportedCodec" = "Sách có định dạng ảnh hoặc kiểu nén chưa được hỗ trợ.";
+
+"book.zoom.out" = "Thu nhỏ";
+"book.zoom.in" = "Phóng to";

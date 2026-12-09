@@ -68,8 +68,9 @@ struct LibraryView: View {
             .background(palette.swiftPaper.ignoresSafeArea())
             .scrollIndicators(.hidden)
             .navigationDestination(for: BookItem.self) { book in
-                ReaderView(book: book)
+                BookReaderView(book: book)
             }
+            .overlay { if library.importing { ProgressView() } }
             .preferredColorScheme(readerScheme)
             .toolbar { toolbar }
             // The bar only exists for selection. Otherwise the pair is drawn on
@@ -85,11 +86,16 @@ struct LibraryView: View {
             }
             .fileImporter(
                 isPresented: $showImporter,
-                allowedContentTypes: [Self.epubType],
+                allowedContentTypes: [
+                    Self.epubType, .pdf, UTType(filenameExtension: "cbz") ?? .data,
+                    UTType(filenameExtension: "fb2") ?? .xml,
+                    UTType(filenameExtension: "mobi") ?? .data,
+                    UTType(filenameExtension: "azw3") ?? .data,
+                ],
                 allowsMultipleSelection: false
             ) { result in
                 if case .success(let urls) = result, let url = urls.first {
-                    library.importBook(from: url)
+                    Task { await library.importBookAsync(from: url) }
                 }
             }
             .alert(
